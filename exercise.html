@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>材料の図を読み解く｜新谷正嶺・討論会演習</title>
+<style>
+:root{--ink:#162e36;--sub:#435958;--ground:#f6f5ed;--teal:#00594f;--line:#c4d3c9;--paper:#fffef8;--orange:#963d1d;--serif:"Yu Mincho","Hiragino Mincho ProN",serif;--sans:"Inter","Yu Gothic UI","Meiryo",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.7 var(--sans);overflow-wrap:anywhere}main{width:min(920px,100%);padding:30px 40px 50px;margin:auto}header{border-top:5px solid var(--teal);padding:15px 0 12px;border-bottom:1px solid var(--line)}.mast,.sub{color:var(--sub)}.mast{font-size:.85rem;letter-spacing:.025em;margin:0}h1,h2{font-family:var(--serif);line-height:1.35;letter-spacing:.015em}h1{margin:12px 0 6px;font-size:clamp(2.1rem,5.6vw,3.6rem)}h2{font-size:1.48rem;margin:0 0 8px}p{margin:7px 0}.lede{max-width:47em}.credit{margin:10px 0 0;font-size:.88rem}.block{margin-top:22px}.exercise{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--teal);padding:18px 22px}.disclosure{display:inline-block;font-size:.83rem;color:var(--orange);font-weight:700;margin-bottom:6px}table{border-collapse:collapse;width:100%;margin:15px 0 9px;text-align:left;font-size:1rem;font-variant-numeric:tabular-nums}th,td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}thead th{color:var(--teal);font-size:.9rem;border-top:1px solid var(--line)}td:nth-child(n+2){font-size:1.18rem;font-weight:700}.q{font-weight:700;font-size:1.08rem}details{border-top:1px solid var(--line);padding:10px 0 0;margin-top:10px}summary{color:var(--teal);font-weight:700;cursor:pointer}dl{margin:12px 0 4px;display:grid;grid-template-columns:6.5em 1fr;gap:7px 12px}dd,dt{margin:0}dt{font-weight:bold;color:var(--teal)}.template{border-left:4px solid var(--teal);background:#eaf1e9;padding:13px 18px;white-space:pre-wrap;font:inherit;line-height:1.6;margin:9px 0 0}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 5px}button{font:inherit;font-size:.9rem;border:1px solid var(--teal);padding:6px 12px;border-radius:3px;background:var(--paper);color:var(--teal);cursor:pointer}button:hover,button:focus-visible{background:#daebe0}button.main{background:var(--teal);color:white}a{color:var(--teal);text-underline-offset:.16em}#msg{color:var(--teal);font-size:.87rem}footer{margin-top:23px;border-top:1px solid var(--line);padding-top:12px;font-size:.9rem}ul{padding-left:1.25em;margin:4px 0}.small{font-size:.88rem}.actions{display:none}html.js .actions{display:flex}
+@media(max-width:560px){main{padding:17px 15px 30px}.exercise{padding:14px}.mast{font-size:.75rem}th,td{padding:7px 4px}dl{grid-template-columns:1fr;gap:2px}dd{margin:0 0 6px}.template{padding:10px 12px}}
+@page{size:A4;margin:12mm}
+@media print{body{background:white;font-size:10pt;line-height:1.38}main{width:100%;padding:0}h1{font-size:25pt}h2{font-size:14pt}header{padding:7px 0}.mast,.small,.credit{font-size:8pt}p{margin:3px 0}.block{margin-top:10px}.exercise{padding:9px 13px}.controls,summary,.only-screen{display:none!important}details,details>div{display:block!important}table{font-size:10pt;margin:7px 0}th,td{padding:4px}td:nth-child(n+2){font-size:11pt}.template{font-size:9pt;padding:5px 9px;margin:3px 0}footer{margin-top:9px;padding-top:4px;font-size:8pt}dl{gap:2px 6px;margin:3px 0}.block{break-inside:avoid}.disclosure{font-size:8pt}a{color:inherit}h1,h2{break-after:avoid}}
+</style></head><body><main><nav aria-label="教材ナビゲーション"><a href="index.html">← AI2L 材料ツールに戻る</a></nav>
+<header><p class="mast">第28回生体関連セラミックス討論会　特別講演・持ち帰り演習</p><h1>材料の図を読み解く</h1><p class="lede">「応力が低いので、壊れにくい」。この一文を、実験と計算から確かめられる範囲に書き直してみてください。3分で、研究室に持ち帰れる図説明が一つできます。</p><p class="credit">新谷 正嶺　中部大学　｜　2026年12月</p></header>
+<section class="exercise block" aria-labelledby="demo"><span class="disclosure">教材用の架空例　数値はすべて仮想値</span><h2 id="demo">二つの多孔体を、同じ荷重で比べる</h2><p>二つの領域のつなぎ方が異なるAとBを用意しました。各1試料を100 Nで圧縮し、画像で標点間の変位を読みました。同じ荷重・支持条件・材料定数で、別に有限要素計算を行いました。</p>
+<table><thead><tr><th scope="col">図の作り方と指標</th><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody><tr><th scope="row">① 画像計測　標点間の変位</th><td>50 µm</td><td>50 µm</td></tr><tr><th scope="row">② 線形弾性計算　内部最大ミーゼス応力</th><td>30 MPa</td><td>20 MPa</td></tr></tbody></table>
+<p class="small sub">画像の表示分解能は5 µmです。計算の要素寸法は両方とも0.10 mm。破断荷重と疲労寿命は未測定です。</p>
+<p class="q">この表から、どこまで言えるでしょうか。</p>
+<details id="answer"><summary>自分の一文と回答例を比べる</summary><div><dl><dt>観察</dt><dd>100 Nでの標点間変位はA・Bとも表示値50 µmだった。</dd><dt>計算</dt><dd>同じ設定の計算では、Bの内部最大応力はAより10 MPa低かった。</dd><dt>仮説</dt><dd>接続形状の違いが局所の荷重分担を変えた可能性がある。</dd><dt>次の検証</dt><dd>接続部のひずみを画像計測し、計算と位置を対応させる。強度を主張するには破断荷重を複数試料で測る。</dd></dl></div></details></section>
+<section class="block" aria-labelledby="request"><h2 id="request">自分の図で試す</h2><p>研究室の図か、上の教材例を選びます。下の記入欄をコピーし、自分で一文ずつ書いてください。同僚と数値と単位を照合し、次に測りたい量を選びます。</p>
+<div id="template" class="template">図と条件　［図番号・試料・条件・軸と単位・数値・値を得た方法］
+実際に測った量と値　＿＿＿＿
+計算で求めた量と、その計算条件　＿＿＿＿
+結果を説明しうる仮説　＿＿＿＿　もう一つの説明　＿＿＿＿
+この二つを見分けるための次の測定　＿＿＿＿</div>
+<div class="controls actions"><button type="button" class="main" id="copySample">教材例入りでコピー</button><button type="button" id="copyTemplate">自分の図用にコピー</button><button type="button" id="print">印刷・PDF保存</button><span role="status" id="msg"></span></div>
+</section><footer><h2>講演から先を読む</h2><ul><li>講演の2細胞・5筋節の比較を追う　<a href="https://qiita.com/Seine_A_Shintani/items/dec17d58110db15721d9">原著図4の著者解説</a></li><li>二つの説明を見分ける測定を選ぶ　<a href="https://qiita.com/Seine_A_Shintani/items/d9aad10527f78696de23">AI to Learn 2.0の実験計画実習</a></li><li>材料の条件・構造・物性を記録する　<a href="https://qiita.com/Seine_A_Shintani/items/9a47b0c0898d5cde35fa">マテリアルズインフォマティクス入門</a></li></ul><p class="small"><a href="https://www.ceramic.or.jp/bseitai/symposium/2026/28thProgram.pdf">討論会の公式プログラム</a>　・　<a href="https://sites.google.com/view/shintani-lab/">中部大学・新谷研究室</a></p></footer>
+</main><script>
+document.documentElement.classList.add('js');
+const example='教材用の架空例。多孔体A・B（接続形状が異なる）を各1試料、100 Nで圧縮。画像で測った標点間変位はA・Bとも50 µm、画像の表示分解能は5 µm。荷重・支持条件・材料定数が同じ線形弾性計算では、内部最大ミーゼス応力はAが30 MPa、Bが20 MPa。両方とも要素寸法0.10 mm。破断荷重・疲労寿命は未測定。';
+const template=document.getElementById('template').textContent;
+async function copyText(text){
+ const msg=document.getElementById('msg');
+ try{
+  if(!navigator.clipboard||!window.isSecureContext)throw Error();
+  await navigator.clipboard.writeText(text);msg.textContent='コピーしました。';
+ }catch{
+  const box=document.createElement('textarea');box.value=text;box.style.position='fixed';box.style.left='-10000px';document.body.append(box);box.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch{}
+  if(ok){box.remove();msg.textContent='コピーしました。'}else{box.style.position='static';box.style.width='100%';box.rows=6;box.setAttribute('aria-label','コピー用の文章');msg.after(box);box.focus();box.select();msg.textContent='選択中の文章をコピーしてください。';}
+ }
+}
+document.getElementById('copyTemplate').addEventListener('click',()=>copyText(template));
+document.getElementById('copySample').addEventListener('click',()=>copyText(template.replace('［図番号・試料・条件・軸と単位・数値・値を得た方法］',example)));
+document.getElementById('print').addEventListener('click',()=>window.print());
+const answer=document.getElementById('answer');let wasOpen=false;
+window.addEventListener('beforeprint',()=>{wasOpen=answer.open;answer.open=true});
+window.addEventListener('afterprint',()=>{answer.open=wasOpen});
+</script></body></html>

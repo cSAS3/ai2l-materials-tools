@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STL断面ビューアー | AI2L 材料ツール</title>
+<link rel="stylesheet" href="style.css"><script defer src="lab-settings.js"></script><script defer src="stl.js"></script>
+<style>
+.stl-page{max-width:1240px;margin:0 auto;padding:22px clamp(14px,3vw,40px) 56px;color:#17342e}
+.stl-page *{box-sizing:border-box}.stl-nav a{font-weight:650}.stl-nav{margin-bottom:22px}
+.stl-page h1{font-size:clamp(1.95rem,5vw,3.5rem);letter-spacing:-.065em;line-height:1.12;margin:.15em 0;color:#17342e}
+.stl-page h2{margin:0;font-size:1.15rem;line-height:1.5}.stl-page h3{font-size:1rem;margin:.2rem 0}
+.stl-page p{line-height:1.65;margin:.4em 0}.stl-lead{color:#425c51}
+.stl-page button,.stl-file{font:inherit;min-height:38px;font-size:.9rem;line-height:1.3;padding:.56rem .95rem;border-radius:7px;font-weight:650;cursor:pointer}
+.stl-page button{border:1px solid #bac9bf;background:#fff;color:#183c30}.stl-page button:hover{background:#e9f1eb}
+.stl-primary,.stl-page button.stl-primary{color:white;background:#056b56;border:1px solid #056b56}.stl-file{display:inline-flex;align-items:center;position:relative}
+.stl-file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.stl-file:focus-within,.stl-page :focus-visible{outline:3px solid #b95026;outline-offset:2px}
+.stl-toolbar,.stl-axis,.stl-cardhead,.stl-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.stl-toolbar{margin:20px 0 7px}
+.stl-status{font-size:.88rem;min-height:1.55em;color:#405c50;overflow-wrap:anywhere}.stl-status.error{color:#9a2e14;font-weight:bold}
+.stl-views{display:grid;grid-template-columns:1.22fr 1fr;gap:14px;margin:12px 0}
+.stl-card{background:#fff;border:1px solid #c7d4cc;border-radius:13px;overflow:hidden;min-width:0}
+.stl-cardhead{padding:12px 16px;justify-content:space-between;min-height:52px}.stl-cardhead small{font-size:.77rem;color:#49695a}
+.stl-canvas{display:block;width:100%;height:clamp(220px,28vw,350px);max-width:100%;border:0;border-radius:0}
+#modelView{touch-action:none;cursor:grab;background:#ecf2ed}#modelView:active{cursor:grabbing}#sectionView{background:#f8f7f2}
+.stl-controls{border-top:1px solid #d5ded7;padding:12px 16px;font-size:.86rem;line-height:1.55}.stl-foot{margin:6px 0}
+.stl-page .stl-controls button{min-height:32px;padding:.25rem .7rem;font-size:.84rem}
+.stl-axis label{font-weight:650;display:flex;align-items:center;gap:.45rem}.stl-page select{min-height:32px;padding:3px 22px 3px 8px;font:inherit;background:white;color:#17342e}
+#sectionRange{width:100%;margin:8px 0;accent-color:#b8582b}#sectionValue{margin-left:auto;font-variant-numeric:tabular-nums}
+.stl-meta{display:grid;grid-template-columns:1.25fr 1fr .8fr .8fr;border:1px solid #c7d4cc;border-radius:10px;background:white;margin:14px 0 18px}
+.stl-meta div{padding:13px 16px;min-width:0}.stl-meta div+div{border-left:1px solid #dae4dd}.stl-meta dt{font-size:.77rem;color:#466558}.stl-meta dd{font-weight:680;margin:3px 0 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stl-page details{border:1px solid #c7d4cc;padding:12px 16px;border-radius:9px;background:#f8fbf7;line-height:1.6;margin:.6rem 0}
+.stl-page summary{cursor:pointer;font-weight:650}.stl-notes{margin-top:24px}.stl-notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:.85rem 0}.stl-notes-grid label{font-size:.89rem;font-weight:bold}.stl-notes-grid textarea{display:block;width:100%;min-height:66px;margin:4px 0;font:inherit;font-weight:400;border:1px solid #a9beb1;border-radius:7px;padding:8px;color:#17342e;background:white}.stl-statsnote{color:#536b5d;font-size:.83rem}
+@media(max-width:750px){.stl-views{grid-template-columns:1fr}.stl-canvas{height:250px}.stl-meta{grid-template-columns:1fr 1fr}.stl-meta div+div{border-left:none}.stl-meta div:nth-child(even){border-left:1px solid #dae4dd}.stl-meta div:nth-child(n+3){border-top:1px solid #dae4dd}.stl-notes-grid{grid-template-columns:1fr}.stl-page{padding-top:12px}}
+</style></head>
+<body><main class="stl-page">
+<nav class="stl-nav" aria-label="教材"><a href="index.html">← AI2L 材料ツール</a> <a href="verify.html">既知の値で検算</a> <a href="cite.html">引用</a></nav>
+<details class="lab-picker" style="margin:14px 0;padding:10px 14px;border:1px solid #cbd7ce;border-radius:6px"><summary>研究室の設定</summary><p><a href="customize.html">設定を作成・編集する</a>　同じJSONを次回も使えます。</p><label>設定JSONを読み込む <input id="lab-import" type="file" accept=".json,application/json"></label> <button type="button" id="lab-reset" disabled>標準設定に戻す</button><p id="lab-status" role="status" style="margin:.4em 0">標準設定</p></details>
+<h1>STL断面ビューアー</h1>
+<p class="stl-lead">立体を回し、切る向きと位置を変えて、内部の孔や壁の形を確かめます。</p>
+<div class="stl-toolbar">
+<label class="stl-file stl-primary">自分のSTLを開く<input id="meshFile" type="file" accept=".stl" aria-label="自分のSTLファイルを選択"></label>
+<button id="loadSample" type="button">教材の形状に戻す</button>
+<button id="saveSample" type="button">見本STLを保存</button>
+<label>STLの1座標単位 <select id="lengthUnit" aria-label="STLの長さ単位"><option>mm</option><option>µm</option><option>cm</option><option>m</option><option>in</option></select></label>
+</div>
+<p id="status" class="stl-status" role="status" aria-live="polite"></p>
+<div class="stl-views">
+<section class="stl-card"><div class="stl-cardhead"><h2>立体の外観</h2><small>橙色は断面との交線</small></div>
+<canvas class="stl-canvas" id="modelView" tabindex="0" aria-label="立体表示。矢印キーで回転、プラスとマイナスで拡大縮小、Homeで初期視点">立体のプレビュー</canvas>
+<div class="stl-controls">ドラッグで回転、ホイールで拡大縮小。キーボードは矢印と ＋／−。
+<div class="stl-foot"><button id="homeView">視点を戻す</button><button id="zoomOut" aria-label="縮小">−</button><button id="zoomIn" aria-label="拡大">＋</button></div></div></section>
+<section class="stl-card"><div class="stl-cardhead"><h2>断面の輪郭</h2><small id="planeLabel"></small></div>
+<canvas class="stl-canvas" id="sectionView" style="cursor:crosshair" aria-label="切断面と三角形メッシュの交線。断面の2点をクリックして測距。キーボードでは下の座標入力が使用できます">断面のプレビュー</canvas>
+<div class="stl-controls"><div class="stl-axis"><label>切る軸<select id="sectionAxis"><option>X</option><option>Y</option><option selected>Z</option></select></label><output id="sectionValue" for="sectionRange"></output></div>
+<label for="sectionRange">断面の位置</label><input id="sectionRange" type="range" min="0" max="1000" step="1" value="500">
+<div class="stl-foot"><span id="caliper" role="status">断面で2点を選ぶと距離を表示します。</span><button id="clearCaliper" type="button">測距を消す</button></div>
+<details><summary>座標で2点を指定</summary>
+<div id="caliperFields" class="stl-notes-grid" style="margin:.4rem 0"></div>
+<button id="setCaliper" type="button">指定した座標で測る</button></details>
+</div></section></div>
+<dl class="stl-meta">
+<div><dt>外形寸法 X × Y × Z</dt><dd id="spanStat"></dd></div><div><dt>三角形の表面積合計</dt><dd id="areaStat"></dd></div><div><dt>三角形数</dt><dd id="triStat"></dd></div><div><dt>面積ゼロの面</dt><dd id="badStat"></dd></div>
+</dl>
+<details><summary>断面と寸法の読み方</summary>
+<p>STLには長さの単位が記録されません。作成ソフトの出力単位を選んでください。単位を替えると、同じ座標値をその単位で読み替えます。外形寸法は各軸の最大値と最小値の差です。</p>
+<p>表面積は全三角形の面積の合計です。重なった面や内部に残った面も加算します。穴、自己交差、法線の整合性を検査していないため、体積・気孔率の算出は対象外です。交線は各三角形と平面の交わりから描き、平面にぴったり重なる三角形は除きます。端で見えにくいときは位置を少し内側へ動かしてください。</p>
+<p>ASCII・バイナリSTL対応。上限は32 MiB・20万三角形です。入力ファイルとメモはこの端末のブラウザ内で処理し、ページを閉じると消去されます。STLの形状はCAD設計か測定由来かを元資料で確かめてください。</p></details>
+<section class="stl-notes"><h2>予想と検証を残す</h2><p>見本には上側が広い貫通孔があります。横から切ると、どこで幅が変わるでしょうか。</p>
+<div class="stl-notes-grid"><label>見る前の予想<textarea id="prediction" placeholder="例　Z軸に沿って上へ切り進むと、孔の輪郭はどう変わる？"></textarea></label>
+<label>確かめたこと・次に測ること<textarea id="observation" placeholder="見えた形と、実物で確かめたい寸法を記入"></textarea></label></div>
+<button id="saveNote" type="button" class="stl-primary">条件とメモを保存（TXT）</button>　<a href="cite.html#methods">測距条件を論文に記録する（v1.2.1）</a></section>
+</main></body></html>

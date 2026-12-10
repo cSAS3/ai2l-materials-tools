@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this version, please cite the software."
+title: "AI2L Materials Tools: STL Section Viewer and Bayesian CSV Prediction"
+type: software
+authors:
+  - family-names: Shintani
+    given-names: Seine A.
+    affiliation: Chubu University
+    orcid: "https://orcid.org/0000-0002-1084-2549"
+version: "1.2.1"
+repository-code: "https://github.com/cSAS3/ai2l-materials-tools"
+url: "https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1"
+license: MIT
+abstract: "Browser-based software for STL cross-sections and Bayesian linear prediction with held-out CSV measurements. Software code is MIT; original learning materials and synthetic examples are CC BY 4.0."
+keywords:
+  - materials science
+  - STL
+  - Bayesian linear regression
+  - AI to Learn

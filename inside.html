@@ -1,0 +1,37 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数字の出どころを読む | AI2L 材料ツール</title><link href="style.css" rel="stylesheet"><style>
+main{max-width:880px;padding-block:20px 48px}nav{display:flex;flex-wrap:wrap;gap:1.5rem;padding-block:.6rem 1rem;border-bottom:1px solid var(--line)}h1{font-size:clamp(1.9rem,5vw,3rem);margin:1.6rem 0 .5rem}section{padding:12px 0 20px;border-bottom:1px solid var(--line)}h2{font-size:1.5rem}p{max-width:46em}.rule{padding:.9rem 1rem;background:#e5eee8;border-left:3px solid var(--accent)}details{background:white;border:1px solid var(--line);padding:.6rem .9rem;border-radius:5px;margin:.8rem 0}summary{font-weight:700}pre{white-space:pre;overflow:auto;background:#f3f5f1;border:1px solid var(--line);padding:.7rem;font-size:.84rem;line-height:1.6;max-width:100%}details a{overflow-wrap:anywhere}.links{display:flex;gap:1rem;flex-wrap:wrap}.source{font-size:.95rem}li{margin:.3rem 0}
+</style></head><body><main class="container"><nav aria-label="教材ナビゲーション"><a href="index.html">← 教材トップ</a><a href="verify.html">既知の値で検算する</a><a href="customize.html">研究室の設定</a></nav>
+<h1>数字の出どころを読む</h1><p>設計した孔の壁はどれほど広いか。次に測る試料の密度はどこに来るか。画面に出る数字を二つ選び、入力・計算・解釈を順にたどります。</p>
+<section><h2>STLの表面積は何を足した値か</h2><p>STLが持つのは三角形の頂点座標です。各面の2本の辺がつくる平行四辺形の面積を求め、半分にすると三角形の面積になります。すべての面について足した値が画面の「三角形の表面積合計」です。座標の単位をmmとして読めば、結果の単位はmm²です。</p>
+<p class="rule">幅2 mm、奥行き3 mm、高さ4 mmの閉じた直方体なら、六つの面を足して 2 × (2×3 ＋ 3×4 ＋ 4×2) ＝ 52 mm² です。各面を二つの三角形に分けても合計は同じです。</p>
+<p>面が重複したファイルではその面も二度加算されます。実際に液体が触れられる表面積や材料の強さを知るには、別のモデルまたは測定が必要です。</p>
+<details><summary>STLビューアーでこの値を求める関数を読む</summary><p>下の <code>measure</code> で <code>local</code> が各三角形の面積、<code>area</code> がその累積です。<code>lo</code> と <code>hi</code> は頂点座標の最小・最大で、外形寸法にも使います。</p><pre tabindex="0"><code>function measure(v) {
+  const lo=[Infinity,Infinity,Infinity], hi=[-Infinity,-Infinity,-Infinity];
+  let area=0, zero=0;
+  for (let i=0;i&lt;v.length;i+=9) {
+    for (let k=0;k&lt;9;k++) {
+      const a=k%3, value=v[i+k]; if (!Number.isFinite(value)) throw Error(&quot;頂点に数値として読めない座標があります。&quot;);
+      lo[a]=Math.min(lo[a],value);hi[a]=Math.max(hi[a],value);
+    }
+    const x=v[i+3]-v[i],y=v[i+4]-v[i+1],z=v[i+5]-v[i+2],u=v[i+6]-v[i],p=v[i+7]-v[i+1],q=v[i+8]-v[i+2];
+    const local=Math.hypot(y*q-z*p,z*u-x*q,x*p-y*u)/2;
+    area+=local; if(local===0) zero++;
+  }
+  const size=hi.map((h,a)=&gt;h-lo[a]);const span=Math.max(...size);
+  if (!Number.isFinite(area) || !Number.isFinite(span) || !span || area===0) throw Error(&quot;面積のある形状を読み取れません。座標の桁と縮退面を確認してください。&quot;);
+  return {lo,hi,size,span,area,zero,count:v.length/9,center:lo.map((l,i)=&gt;l+size[i]/2)};
+}</code></pre><a href="stl.js" download>STLビューアーの実装を保存する</a></details></section>
+<section><h2>なぜ「次の一試料」の範囲は広いのか</h2><p>同じ温度で焼結しても、試料ごとに密度はばらつきます。平均の密度をどの程度絞れるかという問いと、次に一個だけ測ると何が出るかという問いを分けて表示しています。</p>
+<p class="rule">同梱した架空の焼結データでは、1110 °Cでの密度の予測の中心は <strong>2.768 g/cm³</strong>。平均応答の95%信用区間は約 <strong>2.751～2.784</strong>、新しい一試料の95%事後予測区間は約 <strong>2.710～2.825 g/cm³</strong> です。</p>
+<p>直線と等分散の正規誤差を仮定しています。下の関数の <code>h</code> は、平均を推定する不確かさに関わる値です。一試料の予測では <code>1 + h</code> として、同じ条件の試料間に残るばらつきも加えます。未知のロットや学習範囲の外については、その条件での測定を追加して確かめてください。</p>
+<details><summary>CSV予測ツールで二つの区間を求める関数を読む</summary><p><code>center</code> は予測の中心、<code>mean95</code> と <code>observation95</code> はそれぞれ平均と新しい一試料の範囲です。係数の推定は同じファイルの <code>fit</code> で確認できます。</p><pre tabindex="0"><code>function predict(m, x) {
+  const dx = (x - m.xmin) / m.scaleX - m.mx;
+  const h = 1 / m.n + (dx / Math.sqrt(m.xx)) ** 2;
+  const center = m.ymin + (m.my + m.b * dx) * m.scaleY;
+  const half = q =&gt; m.t * m.sigma * m.scaleY * Math.sqrt(q);
+  const ci = half(h), pi = half(1 + h);
+  if (![center,center-ci,center+ci,center-pi,center+pi].every(Number.isFinite)) throw Error(&quot;予測値が表示できる範囲を超えています。Xを測定範囲に近づけてください。&quot;);
+  return { x, center, mean95: [center-ci,center+ci], observation95: [center-pi,center+pi], extrapolated: x &lt; m.xmin || x &gt; m.xmax };
+}</code></pre><a href="data.js" download>CSV予測ツールの実装を保存する</a></details></section>
+<section><h2>自分の研究室で使い続ける</h2><p>初期の単位や列名を変えたい場合は、設定画面で研究室の条件を保存できます。計算そのものを検討したい場合は、配布フォルダの複製で実装を読めます。変更前の版を残し、変更後にも既知の入力と期待値を照合すると、どこまで同じ結果が再現するか確かめられます。</p><div class="links"><a href="customize.html">研究室の設定を開く</a><a href="verify.html">検算を試す</a><a href="検証結果.txt">既知の例による検証記録</a></div></section>
+</main></body></html>
