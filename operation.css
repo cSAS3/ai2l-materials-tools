@@ -1,0 +1,12 @@
+#operation-record{padding:1rem clamp(.8rem,2vw,1.5rem);border:1px solid #b7cec3;border-left:4px solid #097057;border-radius:.5rem;margin:1rem 0;background:#f4faf7;color:#153b30;min-width:0}
+#operation-record h2{margin:.2rem 0 .4rem;font-size:1.3rem;line-height:1.4}
+#operation-record p,#operation-record details{margin:.55rem 0}
+#operation-record .op-head,#operation-record .op-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
+#operation-record button{padding:.4rem .7rem;min-height:36px;border-radius:.35rem;color:#124c3d;border:1px solid #47816e;background:#fff;font:inherit;cursor:pointer}
+#operation-record dl{display:grid;grid-template-columns:minmax(8rem,auto) 1fr;gap:.25rem .9rem;margin:.5rem 0}
+#operation-record dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#operation-record dt{font-weight:650}
+#operation-record summary{cursor:pointer;font-weight:650}
+#operation-record pre{max-height:24rem;overflow:auto;padding:.8rem;background:#fff;font-size:.88rem;line-height:1.4;border:1px solid #c9d9d2}
+#operation-record .op-links{justify-content:flex-start}#operation-record a{color:#07593e;text-decoration:underline}
+@media(max-width:520px){#operation-record dl{display:block}#operation-record dt{margin-top:.45rem}}

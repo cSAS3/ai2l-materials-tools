@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STL断面ビューアー | AI2L 材料ツール</title>
-<link rel="stylesheet" href="style.css"><script defer src="lab-settings.js"></script><script defer src="stl.js"></script>
+<link rel="stylesheet" href="style.css"><script defer src="lab-settings.js"></script><link rel="stylesheet" href="operation.css"><script defer src="operation.js"></script><script defer src="stl.js"></script>
 <style>
 .stl-page{max-width:1240px;margin:0 auto;padding:22px clamp(14px,3vw,40px) 56px;color:#17342e}
 .stl-page *{box-sizing:border-box}.stl-nav a{font-weight:650}.stl-nav{margin-bottom:22px}
@@ -32,40 +32,49 @@
 @media(max-width:750px){.stl-views{grid-template-columns:1fr}.stl-canvas{height:250px}.stl-meta{grid-template-columns:1fr 1fr}.stl-meta div+div{border-left:none}.stl-meta div:nth-child(even){border-left:1px solid #dae4dd}.stl-meta div:nth-child(n+3){border-top:1px solid #dae4dd}.stl-notes-grid{grid-template-columns:1fr}.stl-page{padding-top:12px}}
 </style></head>
 <body><main class="stl-page">
-<nav class="stl-nav" aria-label="教材"><a href="index.html">← AI2L 材料ツール</a> <a href="verify.html">既知の値で検算</a> <a href="cite.html">引用</a></nav>
-<details class="lab-picker" style="margin:14px 0;padding:10px 14px;border:1px solid #cbd7ce;border-radius:6px"><summary>研究室の設定</summary><p><a href="customize.html">設定を作成・編集する</a>　同じJSONを次回も使えます。</p><label>設定JSONを読み込む <input id="lab-import" type="file" accept=".json,application/json"></label> <button type="button" id="lab-reset" disabled>標準設定に戻す</button><p id="lab-status" role="status" style="margin:.4em 0">標準設定</p></details>
-<h1>STL断面ビューアー</h1>
-<p class="stl-lead">立体を回し、切る向きと位置を変えて、内部の孔や壁の形を確かめます。</p>
+<a href="#operation-record" lang="en">Inspect this operation / English</a><nav class="stl-nav" aria-label="教材"><a href="index.html">← AI2L 材料ツール</a> <a href="verify.html"><span data-main-ja="既知の値で検算" data-main-en="Check known values">既知の値で検算</span></a> <a href="cite.html">引用</a></nav>
+<details class="lab-picker" style="margin:14px 0;padding:10px 14px;border:1px solid #cbd7ce;border-radius:6px"><summary><span data-main-ja="研究室の設定" data-main-en="Lab preferences">研究室の設定</span></summary><p><a href="customize.html"><span data-main-ja="設定を作成・編集する" data-main-en="Edit preferences">設定を作成・編集する</span></a>　同じJSONを次回も使えます。</p><label>設定JSONを読み込む <input id="lab-import" type="file" accept=".json,application/json"></label> <button type="button" id="lab-reset" disabled>標準設定に戻す</button><p id="lab-status" role="status" style="margin:.4em 0">標準設定</p></details>
+<h1><span data-main-ja="STL断面ビューアー" data-main-en="STL section viewer">STL断面ビューアー</span></h1>
+<p class="stl-lead"><span data-main-ja="立体を回し、切る向きと位置を変えて、内部の孔や壁の形を確かめます。" data-main-en="Rotate the model and move the section plane to inspect pores and walls.">立体を回し、切る向きと位置を変えて、内部の孔や壁の形を確かめます。</span></p>
 <div class="stl-toolbar">
-<label class="stl-file stl-primary">自分のSTLを開く<input id="meshFile" type="file" accept=".stl" aria-label="自分のSTLファイルを選択"></label>
-<button id="loadSample" type="button">教材の形状に戻す</button>
-<button id="saveSample" type="button">見本STLを保存</button>
-<label>STLの1座標単位 <select id="lengthUnit" aria-label="STLの長さ単位"><option>mm</option><option>µm</option><option>cm</option><option>m</option><option>in</option></select></label>
+<label class="stl-file stl-primary"><span data-main-ja="自分のSTLを開く" data-main-en="Open an STL">自分のSTLを開く</span><input id="meshFile" type="file" accept=".stl" aria-label="自分のSTLファイルを選択"></label>
+<button id="loadSample" type="button"><span data-main-ja="教材の形状に戻す" data-main-en="Reset sample">教材の形状に戻す</span></button>
+<button id="saveSample" type="button"><span data-main-ja="見本STLを保存" data-main-en="Download sample STL">見本STLを保存</span></button>
+<label><span data-main-ja="STLの1座標単位" data-main-en="STL coordinate unit">STLの1座標単位</span><select id="lengthUnit" aria-label="STLの長さ単位"><option>mm</option><option>µm</option><option>cm</option><option>m</option><option>in</option></select></label>
 </div>
+<p class="stl-statsnote"><span data-main-ja="STLには単位がありません。座標を出力したときの単位を選んでください。数値の換算は行いません。" data-main-en="STL has no unit. Select the unit used when exporting the model. The numbers are not rescaled.">STLには単位がありません。座標を出力したときの単位を選んでください。数値の換算は行いません。</span></p>
 <p id="status" class="stl-status" role="status" aria-live="polite"></p>
 <div class="stl-views">
-<section class="stl-card"><div class="stl-cardhead"><h2>立体の外観</h2><small>橙色は断面との交線</small></div>
+<section class="stl-card"><div class="stl-cardhead"><h2><span data-main-ja="立体の外観" data-main-en="Model">立体の外観</span></h2><small><span data-main-ja="橙色は断面との交線" data-main-en="Orange lines show the section">橙色は断面との交線</span></small></div>
 <canvas class="stl-canvas" id="modelView" tabindex="0" aria-label="立体表示。矢印キーで回転、プラスとマイナスで拡大縮小、Homeで初期視点">立体のプレビュー</canvas>
-<div class="stl-controls">ドラッグで回転、ホイールで拡大縮小。キーボードは矢印と ＋／−。
-<div class="stl-foot"><button id="homeView">視点を戻す</button><button id="zoomOut" aria-label="縮小">−</button><button id="zoomIn" aria-label="拡大">＋</button></div></div></section>
-<section class="stl-card"><div class="stl-cardhead"><h2>断面の輪郭</h2><small id="planeLabel"></small></div>
+<div class="stl-controls"><span data-main-ja="ドラッグで回転、ホイールで拡大縮小。キーボードは矢印と ＋／−。" data-main-en="Drag to rotate, scroll to zoom or use the arrow and +/− keys.">ドラッグで回転、ホイールで拡大縮小。キーボードは矢印と ＋／−。</span>
+<div class="stl-foot"><button id="homeView"><span data-main-ja="視点を戻す" data-main-en="Reset view">視点を戻す</span></button><button id="zoomOut" aria-label="縮小">−</button><button id="zoomIn" aria-label="拡大">＋</button></div></div></section>
+<section class="stl-card"><div class="stl-cardhead"><h2><span data-main-ja="断面の輪郭" data-main-en="Section contours">断面の輪郭</span></h2><small id="planeLabel"></small></div>
 <canvas class="stl-canvas" id="sectionView" style="cursor:crosshair" aria-label="切断面と三角形メッシュの交線。断面の2点をクリックして測距。キーボードでは下の座標入力が使用できます">断面のプレビュー</canvas>
-<div class="stl-controls"><div class="stl-axis"><label>切る軸<select id="sectionAxis"><option>X</option><option>Y</option><option selected>Z</option></select></label><output id="sectionValue" for="sectionRange"></output></div>
-<label for="sectionRange">断面の位置</label><input id="sectionRange" type="range" min="0" max="1000" step="1" value="500">
-<div class="stl-foot"><span id="caliper" role="status">断面で2点を選ぶと距離を表示します。</span><button id="clearCaliper" type="button">測距を消す</button></div>
-<details><summary>座標で2点を指定</summary>
+<div class="stl-controls"><div class="stl-axis"><label><span data-main-ja="切る軸" data-main-en="Slice axis">切る軸</span><select id="sectionAxis"><option>X</option><option>Y</option><option selected>Z</option></select></label><output id="sectionValue" for="sectionRange"></output></div>
+<label for="sectionRange"><span data-main-ja="断面の位置" data-main-en="Slice height">断面の位置</span></label><input id="sectionRange" type="range" min="0" max="1000" step="1" value="500">
+<div class="stl-foot"><span id="caliper" role="status">断面で2点を選ぶと距離を表示します。</span><button id="clearCaliper" type="button"><span data-main-ja="測距を消す" data-main-en="Clear points">測距を消す</span></button></div>
+<details><summary><span data-main-ja="座標で2点を指定" data-main-en="Enter two point coordinates">座標で2点を指定</span></summary>
 <div id="caliperFields" class="stl-notes-grid" style="margin:.4rem 0"></div>
-<button id="setCaliper" type="button">指定した座標で測る</button></details>
+<button id="setCaliper" type="button"><span data-main-ja="指定した座標で測る" data-main-en="Measure entered points">指定した座標で測る</span></button></details>
 </div></section></div>
 <dl class="stl-meta">
-<div><dt>外形寸法 X × Y × Z</dt><dd id="spanStat"></dd></div><div><dt>三角形の表面積合計</dt><dd id="areaStat"></dd></div><div><dt>三角形数</dt><dd id="triStat"></dd></div><div><dt>面積ゼロの面</dt><dd id="badStat"></dd></div>
+<div><dt><span data-main-ja="外形寸法 X × Y × Z" data-main-en="Bounding size X × Y × Z">外形寸法 X × Y × Z</span></dt><dd id="spanStat"></dd></div><div><dt><span data-main-ja="三角形の表面積合計" data-main-en="Sum of triangle areas">三角形の表面積合計</span></dt><dd id="areaStat"></dd></div><div><dt><span data-main-ja="三角形数" data-main-en="Triangles">三角形数</span></dt><dd id="triStat"></dd></div><div><dt><span data-main-ja="面積ゼロの面" data-main-en="Zero-area triangles">面積ゼロの面</span></dt><dd id="badStat"></dd></div>
 </dl>
-<details><summary>断面と寸法の読み方</summary>
+<details><summary><span data-main-ja="断面と寸法の読み方" data-main-en="How to read the section and dimensions">断面と寸法の読み方</span></summary>
 <p>STLには長さの単位が記録されません。作成ソフトの出力単位を選んでください。単位を替えると、同じ座標値をその単位で読み替えます。外形寸法は各軸の最大値と最小値の差です。</p>
 <p>表面積は全三角形の面積の合計です。重なった面や内部に残った面も加算します。穴、自己交差、法線の整合性を検査していないため、体積・気孔率の算出は対象外です。交線は各三角形と平面の交わりから描き、平面にぴったり重なる三角形は除きます。端で見えにくいときは位置を少し内側へ動かしてください。</p>
 <p>ASCII・バイナリSTL対応。上限は32 MiB・20万三角形です。入力ファイルとメモはこの端末のブラウザ内で処理し、ページを閉じると消去されます。STLの形状はCAD設計か測定由来かを元資料で確かめてください。</p></details>
-<section class="stl-notes"><h2>予想と検証を残す</h2><p>見本には上側が広い貫通孔があります。横から切ると、どこで幅が変わるでしょうか。</p>
-<div class="stl-notes-grid"><label>見る前の予想<textarea id="prediction" placeholder="例　Z軸に沿って上へ切り進むと、孔の輪郭はどう変わる？"></textarea></label>
-<label>確かめたこと・次に測ること<textarea id="observation" placeholder="見えた形と、実物で確かめたい寸法を記入"></textarea></label></div>
-<button id="saveNote" type="button" class="stl-primary">条件とメモを保存（TXT）</button>　<a href="cite.html#methods">測距条件を論文に記録する（v1.2.1）</a></section>
+<section id="operation-record">
+<div class="op-head"><h2><span data-ja="この操作を確かめる" data-en="Inspect this operation">この操作を確かめる</span></h2><button type="button" data-lang lang="en">English</button></div>
+<p><span data-ja="軸・高さ・2点を選びます。下の値は現在の測定から更新されます。" data-en="Choose a slice axis, height and two points. The values below follow the current measurement.">軸・高さ・2点を選びます。下の値は現在の測定から更新されます。</span></p>
+<dl></dl>
+<details><summary><span data-ja="計算式・読み方" data-en="Calculation and interpretation">計算式・読み方</span></summary><p><span data-ja="断面上の距離は √((uB−uA)²+(vB−vA)²)。u、vは表示した面内の座標軸です。点は手動で選ぶため、輪郭への自動吸着はありません。単位はSTL作成元で確認します。" data-en="The in-plane distance is √((uB−uA)²+(vB−vA)²). The in-plane axes are listed above. Points are manually selected and do not snap to boundaries. Check the coordinate unit with the STL exporter.">断面上の距離は √((uB−uA)²+(vB−vA)²)。u、vは表示した面内の座標軸です。点は手動で選ぶため、輪郭への自動吸着はありません。単位はSTL作成元で確認します。</span></p><p><span data-ja="交線は各三角形と選択平面の交わりです。測距を孔幅と解釈するには、切断位置・向き・点の選定根拠を残します。" data-en="The outlines are triangle–plane intersections. To interpret a manual distance as a pore width, record the slice position, orientation and rationale for choosing the points.">交線は各三角形と選択平面の交わりです。測距を孔幅と解釈するには、切断位置・向き・点の選定根拠を残します。</span></p></details>
+<p><span data-ja="手元のSTLの記録にはファイル名と、対応環境ではSHA-256（内容の照合値）を保存します。再現時は元のSTLも保管してください。共有前にファイル名を確認してください。" data-en="For an imported STL, the record includes its name and, when supported, its SHA-256 content fingerprint. Keep the original STL for reproduction. Check its name before sharing.">手元のSTLの記録にはファイル名と、対応環境ではSHA-256（内容の照合値）を保存します。再現時は元のSTLも保管してください。共有前にファイル名を確認してください。</span></p><details><summary><span data-ja="動いている関数を読む" data-en="Read the functions used here">動いている関数を読む</span></summary><p><span data-ja="名前を選ぶと、この画面で読み込んだ関数の本文を表示します。" data-en="Select a function name to see its definition from the running page.">名前を選ぶと、この画面で読み込んだ関数の本文を表示します。</span></p><div data-functions></div><div class="op-links"><a href="stl.js">stl.js</a><a href="operation.js">operation.js</a></div></details>
+<details><summary><span data-ja="この画面で既知値を追試" data-en="Reproduce a known example">この画面で既知値を追試</span></summary><p><span data-ja="見本に戻し、Zを選び、切る高さを75%（4.5 mm）にします。操作記録には、実際の断面輪郭と Y=0 の交点が表示されます。平面内で座標指定し、A=(−3.3, 0)、B=(3.3, 0) mmを入力して測ります。計算値と設計幅6.6 mmを比較してください。高さを変えると測定点は解除されます。" data-en="Reset the sample. Select Z and move the height to 75% (4.5 mm). Inspect the contour crossings at Y=0 in the operation record. Open the coordinate fields and enter A=(−3.3, 0) and B=(3.3, 0) mm. Measure and compare with the design width of 6.6 mm. Change slice height to see the points clear.">見本に戻し、Zを選び、切る高さを75%（4.5 mm）にします。操作記録には、実際の断面輪郭と Y=0 の交点が表示されます。平面内で座標指定し、A=(−3.3, 0)、B=(3.3, 0) mmを入力して測ります。計算値と設計幅6.6 mmを比較してください。高さを変えると測定点は解除されます。</span></p><button type="button" id="sampleCheckPlane"><span data-ja="見本を検算位置に合わせる" data-en="Set sample to check plane">見本を検算位置に合わせる</span></button></details>
+<button type="button" data-export disabled><span data-ja="現在の操作を保存（JSON）" data-en="Save current operation (JSON)">現在の操作を保存（JSON）</span></button><div class="op-links"><a data-guide href="index.html"><span data-ja="教材入口へ" data-en="English guide">教材入口へ</span></a><a href="cite.html#methods">Methods / <span data-ja="引用" data-en="Citation">引用</span></a><a href="verify.html"><span data-ja="独立値で検算" data-en="More known-value checks (JA)">独立値で検算</span></a></div></section>
+<section class="stl-notes"><h2><span data-main-ja="予想と検証を残す" data-main-en="Record a prediction and observation">予想と検証を残す</span></h2><p><span data-main-ja="見本には上側が広い貫通孔があります。横から切ると、どこで幅が変わるでしょうか。" data-main-en="The sample has a stepped through-hole. In a side section, where does the width change?">見本には上側が広い貫通孔があります。横から切ると、どこで幅が変わるでしょうか。</span></p>
+<div class="stl-notes-grid"><label><span data-main-ja="見る前の予想" data-main-en="Your prediction">見る前の予想</span><textarea id="prediction" placeholder="例　Z軸に沿って上へ切り進むと、孔の輪郭はどう変わる？"></textarea></label>
+<label><span data-main-ja="確かめたこと・次に測ること" data-main-en="Observation and next measurement">確かめたこと・次に測ること</span><textarea id="observation" placeholder="見えた形と、実物で確かめたい寸法を記入"></textarea></label></div>
+<button id="saveNote" type="button" class="stl-primary"><span data-main-ja="条件とメモを保存（TXT）" data-main-en="Save conditions and notes (TXT)">条件とメモを保存（TXT）</span></button>　<a href="cite.html#methods"><span data-main-ja="測距条件を論文に記録する（v1.2.2）" data-main-en="Report the measurement conditions (v1.2.2)">測距条件を論文に記録する（v1.2.2）</span></a></section>
 </main></body></html>

@@ -1,1 +1,1 @@
-Shintani, S. A. (2026). AI2L Materials Tools: STL Section Viewer and Bayesian CSV Prediction (Version 1.2.1) [Computer software]. https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1
+Shintani, S. A. (2026). AI2L Materials Tools: STL Section Viewer and Bayesian CSV Prediction (Version 1.2.2) [Computer software]. https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.2

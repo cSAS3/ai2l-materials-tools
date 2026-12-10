@@ -104,13 +104,28 @@ const STLTool = (() => {
     }
     return result;
   }
+  // In the bundled Z = 4.5 mm fixture, intersect the drawn contour with Y = 0.
+  // The outer walls and the two pore walls give four distinct X coordinates.
+  function sampleCrossings(segments, tolerance) {
+    const values = [];
+    for (let i = 0; i < segments.length; i += 6) {
+      const [x0, y0, , x1, y1] = segments.slice(i, i + 6);
+      if (Math.abs(y0) <= tolerance) values.push(x0);
+      if (Math.abs(y1) <= tolerance) values.push(x1);
+      if ((y0 < -tolerance && y1 > tolerance) || (y0 > tolerance && y1 < -tolerance)) {
+        values.push(x0 + (x1 - x0) * (-y0 / (y1 - y0)));
+      }
+    }
+    values.sort((a, b) => a - b);
+    return values.filter((value, i) => i === 0 || value - values[i - 1] > tolerance);
+  }
   function binary(v) {
     const b=new ArrayBuffer(84+50*v.length/9),dv=new DataView(b);
     dv.setUint32(80,v.length/9,true);
     for(let k=0;k<v.length/9;k++)for(let j=0;j<9;j++)dv.setFloat32(96+50*k+j*4,v[k*9+j],true);
     return b;
   }
-  return {sampleMesh,parseSTL,measure,intersect,binary,sampleName,axisNames,maxBytes};
+  return {sampleMesh,parseSTL,measure,intersect,sampleCrossings,binary,sampleName,axisNames,maxBytes};
 })();
 if(typeof module!=="undefined" && module.exports) module.exports=STLTool;
 if(typeof document!=="undefined" && document.getElementById("modelView")) startViewer();
@@ -126,11 +141,14 @@ function startViewer() {
   let graphics=null,fallback=null;
   if(gl) graphics=setupGL(gl); else fallback=canvas.getContext("2d");
   let vertex,stats,fileName,lines,position,plane=2,yaw=.70,pitch=.63,zoom=1,pending=0,readToken=0,source="教材サンプル";
-  let normals=[], picked=[], drawingMap=null;
+  let normals=[], picked=[], drawingMap=null, inputDigest=null, inputBytes=null;
+  let pointMethod=null, rejected=null;
+  const english=()=>el("operation-record").lang==="en";
+  const tr=(ja,en)=>english()?en:ja;
   const fmt=n=>n===0?"0":(Math.abs(n)<.001 || Math.abs(n)>=1e7 ? n.toExponential(3):Number(n.toPrecision(5)).toLocaleString("ja-JP",{maximumFractionDigits:7}));
   const unit=()=>el("lengthUnit").value;
   const status=(s,bad=false)=>{el("status").textContent=s;el("status").classList.toggle("error",bad);};
-  function select(v,name,kind) {
+  function select(v,name,kind,byteLength=null,digest=null) {
     const m=STLTool.measure(v);
     const geometry=new Float32Array(v.length*2), ns=[];
     for(let i=0;i<v.length;i+=9){
@@ -146,6 +164,7 @@ function startViewer() {
     }
     if(graphics){gl.bindBuffer(gl.ARRAY_BUFFER,graphics.buffer);gl.bufferData(gl.ARRAY_BUFFER,geometry,gl.STATIC_DRAW);}
     vertex=v;stats=m;fileName=name;source=kind;normals=ns;el("sectionRange").value=kind==="教材サンプル"?"250":"500";el("sectionAxis").value="Z";
+    inputBytes=byteLength; inputDigest=digest; rejected=null;
     el("prediction").value="";el("observation").value="";
     resetView();status(kind+"　"+name+(m.zero?"　面積ゼロの面を含みます。":""));refresh();
     window.MaterialLabSettings?.onDataLoaded(applyLabPreset,"stl");
@@ -162,9 +181,11 @@ function startViewer() {
   function resetView(){yaw=.70;pitch=.63;zoom=1;invalidate();}
   function refresh(keepMeasurement=false){
     plane=axes.indexOf(el("sectionAxis").value);position=stats.lo[plane]+stats.size[plane]*Number(el("sectionRange").value)/1000;
-    if(!keepMeasurement){picked=[];makeFields();} describeMeasurement();
+    el("sampleCheckPlane").disabled=source!=="教材サンプル";
+    if(!keepMeasurement){picked=[];pointMethod=null;makeFields();drawingMap=null;}
     lines=STLTool.intersect(vertex,plane,position,stats.span);
-    el("planeLabel").textContent=axes[plane]+" 軸に垂直";
+    describeMeasurement();
+    el("planeLabel").textContent=tr(axes[plane]+" 軸に垂直","Normal to "+axes[plane]);
     el("sectionValue").textContent=axes[plane]+" = "+fmt(position)+" "+unit();
     el("spanStat").textContent=stats.size.map(fmt).join(" × ")+" "+unit();el("areaStat").textContent=fmt(stats.area)+" "+unit()+"²";
     el("triStat").textContent=stats.count.toLocaleString("ja-JP");el("badStat").textContent=String(stats.zero);
@@ -224,7 +245,7 @@ function startViewer() {
     grid(y,ymin,ymax,v=>{const u=Y(v);c.strokeStyle="#d6dfd5";c.beginPath();c.moveTo(37,u);c.lineTo(w-14,u);c.stroke();c.textAlign="right";c.fillText(fmt(v),34,u+4);});
     c.lineWidth=2;c.strokeStyle="#9c4827";c.beginPath();for(let i=0;i<lines.length;i+=6){c.moveTo(X(lines[i+x]),Y(lines[i+y]));c.lineTo(X(lines[i+3+x]),Y(lines[i+3+y]));}c.stroke();
     c.font="600 12px sans-serif";c.fillStyle="#415846";c.textAlign="left";c.fillText(axes[y]+" ("+unit()+")",8,16);c.textAlign="right";c.fillText(axes[x]+" ("+unit()+")",w-10,h-3);
-    if(!lines.length){c.textAlign="center";c.fillText("この位置に交線はありません",w/2,h/2);}
+    if(!lines.length){c.textAlign="center";c.fillText(tr("この位置に交線はありません","No intersections on this plane"),w/2,h/2);}
     if(picked.length){
       c.strokeStyle="#005b79";c.fillStyle="#005b79";c.lineWidth=2;
       if(picked.length===2){c.beginPath();c.setLineDash([5,3]);c.moveTo(X(picked[0][0]),Y(picked[0][1]));c.lineTo(X(picked[1][0]),Y(picked[1][1]));c.stroke();c.setLineDash([]);}
@@ -261,46 +282,109 @@ function startViewer() {
   canvas.addEventListener("keydown",e=>{const keys={ArrowLeft:()=>rotate(-.12,0),ArrowRight:()=>rotate(.12,0),ArrowUp:()=>rotate(0,.12),ArrowDown:()=>rotate(0,-.12),Home:resetView,"+":()=>adjust(1.2),"=":()=>adjust(1.2),"-":()=>adjust(1/1.2)};if(keys[e.key]){e.preventDefault();keys[e.key]();}});
   el("homeView").onclick=resetView;el("zoomIn").onclick=()=>adjust(1.25);el("zoomOut").onclick=()=>adjust(.8);
   const planeDims=()=>[[1,2],[0,2],[0,1]][plane];
+  function pointDistance(a,b) {
+    return Math.hypot(b[0]-a[0], b[1]-a[1]);
+  }
   function describeMeasurement(){
-    const text=picked.length===2?"A–B 間の直線距離　"+fmt(Math.hypot(picked[1][0]-picked[0][0],picked[1][1]-picked[0][1]))+" "+unit()
-      :picked.length===1?"点Aを指定しました。次に点Bを選んでください。":"断面で2点を選ぶと距離を表示します。";
-    el("caliper").textContent=text;
+    const inPlane = planeDims().map(a=>axes[a]);
+    const unitLabel = unit();
+    const endpoints = picked.map(point => point.slice());
+    const distance = picked.length === 2 ? pointDistance(picked[0],picked[1]) : null;
+    const delta = distance === null ? null : picked[1].map((b,k)=>b-picked[0][k]);
+    el("caliper").textContent=distance!==null?tr("A–B 間の直線距離　","Distance A–B: ")+fmt(distance)+" "+unitLabel
+      :picked.length===1?tr("次に点Bを選んでください。","Select point B next.")
+      :tr("断面で2点を選ぶと距離を表示します。","Select two points on the section to measure.");
+    const fixture=source==="教材サンプル";
+    const checkHere=fixture && plane===2 && position===4.5 && unitLabel==="mm";
+    const sliceTolerance=stats.span*1e-11;
+    const crossings=checkHere?STLTool.sampleCrossings(lines,sliceTolerance):[];
+    let check=null;
+    if(checkHere){
+      const measured=crossings.length===4?crossings[2]-crossings[1]:null;
+      check={xAtY0:crossings,expectedWidth:6.6,measuredWidth:measured,unit:"mm",tolerance:1e-8,
+        passed:measured!==null && Math.abs(measured-6.6)<=1e-8};
+    }
+    const fields = [
+      ...(rejected ? [["直前の入力エラー","Last rejected input",rejected]] : []),
+      ["対象","STL file",fileName],
+      ["入力の出所","Input origin",fixture?["教材内蔵の設計形状","Built-in teaching geometry"]:["読み込んだファイル","Imported file"]],
+      ...(!fixture?[["ファイル識別子（SHA-256）","File SHA-256",inputDigest||["この環境では取得不可","Unavailable in this environment"]]]:[]),
+      ["座標単位（換算なし）","Assigned coordinate unit (no conversion)",unitLabel],
+      ["断面の軸と位置","Slice axis and position",axes[plane]+" = "+fmt(position)+" "+unitLabel],
+      ["面内の軸","In-plane axes",inPlane.join(", ")],
+      ["断面の線分数","Triangle–plane segments",lines.length/6],
+      ["手動の端点","Selected points",endpoints.length ? endpoints.map((p,i)=>(i?"B":"A")+" ("+p.map(fmt).join(", ")+")").join(" / ") : ["未選択","None"]],
+      ...(delta?[["差を式に代入","Distance calculation","√(("+fmt(delta[0])+")² + ("+fmt(delta[1])+")²)"]]:[]),
+      ["2点間距離","Distance",distance === null ? ["2点を選択してください","Choose two points"] : fmt(distance)+" "+unitLabel]
+    ];
+    if(check)fields.push(["見本の断面から検算（Y=0）","Fixture check from contour at Y=0",
+      ["交点 X = "+crossings.map(fmt).join(", ")+" mm。設計幅 6.6 mm ／ "+(check.passed?"一致":"要確認")+"（許容差 10⁻⁸ mm）",
+       "Intersections X = "+crossings.map(fmt).join(", ")+" mm. Design width 6.6 mm / "+(check.passed?"pass":"review")+" (tolerance 10⁻⁸ mm)"]]);
+    window.OperationRecord.set(fields,{tool:"STL", input:fileName, inputKind:fixture?"bundled-fixture":"imported-file",
+      inputBytes,inputSHA256:inputDigest, coordinateUnit:unitLabel,
+      sliceAxis:axes[plane],slicePosition:position,inPlaneAxes:inPlane,selectedPoints:endpoints,distance,
+      axisBounds:[stats.lo[plane],stats.hi[plane]],slicePercent:Number(el("sectionRange").value)/10,
+      triangleCount:stats.count,zeroAreaTriangleCount:stats.zero,intersectionSegmentCount:lines.length/6,
+      triangleSurfaceAreaSum:stats.area,boundingBox:{min:stats.lo,max:stats.hi},intersectionTolerance:sliceTolerance,
+      delta,selectionMethod:pointMethod,fixtureCheck:check,
+      lastRejectedAttempt:rejected?rejected[1]:null});
   }
   function makeFields(){
     const group=el("caliperFields");group.replaceChildren();
     for(const point of ["A","B"])for(const [k,a] of planeDims().entries()){
       const label=document.createElement("label"), input=document.createElement("input");
-      label.textContent=point+" の "+axes[a]+"座標 ";input.type="number";input.step="any";input.id="coord"+point+k;
+      label.textContent=point+" · "+axes[a]+" ("+unit()+") ";input.type="number";input.step="any";input.id="coord"+point+k;
       input.style.cssText="width:100%;font:inherit;padding:4px";label.append(input);group.append(label);
     }
   }
   function syncMeasurement(){
-    for(const [i,p] of picked.entries())for(let k=0;k<2;k++)el("coord"+(i?"B":"A")+k).value=Number(p[k].toPrecision(11));
+    for(const [i,p] of picked.entries())for(let k=0;k<2;k++)el("coord"+(i?"B":"A")+k).value=String(p[k]);
     describeMeasurement();invalidate();
+  }
+  function reject(ja,en) {
+    rejected=[ja,en];describeMeasurement();el("caliper").textContent=tr(ja,en);
+  }
+  function inBounds(point) {
+    return planeDims().every((axis,k)=>point[k]>=stats.lo[axis] && point[k]<=stats.hi[axis]);
   }
   section.addEventListener("click",e=>{
     if(!drawingMap)return;const box=section.getBoundingClientRect();
+    if(!lines.length){reject("交線のある位置に断面を移してください。","Move the section to a plane with contour segments.");return;}
+    const point=drawingMap.from(e.clientX-box.left,e.clientY-box.top);
+    if(!inBounds(point)){reject("外形範囲外です。表示中の点を保持します。","Outside the model bounds; displayed points retained.");return;}
+    rejected=null;pointMethod="manual-canvas";
     if(picked.length===2){picked=[];makeFields();}
-    picked.push(drawingMap.from(e.clientX-box.left,e.clientY-box.top));syncMeasurement();
+    picked.push(point);syncMeasurement();
   });
-  el("clearCaliper").onclick=()=>{picked=[];makeFields();syncMeasurement();};
+  el("clearCaliper").onclick=()=>{picked=[];pointMethod=null;rejected=null;makeFields();syncMeasurement();};
   el("setCaliper").onclick=()=>{
     const ps=["A","B"].map(a=>[0,1].map(k=>el("coord"+a+k).valueAsNumber));
-    if(!ps.flat().every(Number.isFinite)){el("caliper").textContent="A・B両方の2座標に数値を入力してください。";return;}
-    const dims=planeDims(), outside=ps.some(p=>p.some((v,k)=>v<stats.lo[dims[k]] || v>stats.hi[dims[k]]));
-    if(outside){el("caliper").textContent="モデルの断面表示範囲内の座標を指定してください。";return;}
-    picked=ps;syncMeasurement();
+    if(!lines.length){reject("この位置に交線がありません。測定を保留します。","No contour on this plane; measurement withheld.");return;}
+    if(!ps.flat().every(Number.isFinite)){reject("座標が不足。表示中の選択を保持します。","Incomplete coordinates; previous selection retained.");return;}
+    if(!ps.every(inBounds)){reject("座標が範囲外。表示中の選択を保持します。","Coordinates out of bounds; previous selection retained.");return;}
+    rejected=null;pointMethod="manual-coordinates";picked=ps;syncMeasurement();
   };
-  el("sectionAxis").onchange=()=>refresh();el("sectionRange").oninput=()=>refresh();el("lengthUnit").onchange=()=>refresh(true);
+  el("sectionAxis").onchange=()=>{rejected=null;refresh();};el("sectionRange").oninput=()=>{rejected=null;refresh();};
+  el("lengthUnit").onchange=()=>{rejected=null;makeFields();syncMeasurement();refresh(true);};
+  el("sampleCheckPlane").onclick=()=>{
+    if(source!=="教材サンプル")return;
+    rejected=null;el("lengthUnit").value="mm";el("sectionAxis").value="Z";el("sectionRange").value=750;
+    refresh();
+  };
+  el("operation-record").querySelector("[data-lang]").addEventListener("click",()=>{
+    el("planeLabel").textContent=tr(axes[plane]+" 軸に垂直","Normal to "+axes[plane]);
+    describeMeasurement();invalidate();
+  });
   function download(data,name,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
   el("saveSample").onclick=()=>download(STLTool.binary(STLTool.sampleMesh()),STLTool.sampleName,"application/octet-stream");
   el("saveNote").onclick=()=>{
-    const txt=["STL断面ビューアー　観察記録","AI2L Materials Tools v1.2.1",new Date().toISOString(),"対象　"+fileName,"出所　"+source,
+    const txt=["STL断面ビューアー　観察記録","AI2L Materials Tools v1.2.2",new Date().toISOString(),"対象　"+fileName,"出所　"+source,
+      ...(inputDigest?["SHA-256　"+inputDigest]:[]),
       "STLの1座標単位　"+unit(),"外形 X × Y × Z　"+stats.size.map(fmt).join(" × ")+" "+unit(),
       "三角形の面積合計　"+fmt(stats.area)+" "+unit()+"²","三角形数　"+stats.count+"（面積ゼロ "+stats.zero+"）",
       "断面　"+axes[plane]+" = "+fmt(position)+" "+unit()+"（軸全長の"+(Number(el("sectionRange").value)/10)+"%）",
       ...((picked.length===2)?["断面上の手動測距　"+planeDims().map(a=>axes[a]).join(", ")+" 座標 ("+unit()+")",
-        "A "+picked[0].map(fmt).join(", ")+" ／ B "+picked[1].map(fmt).join(", "),"直線距離　"+fmt(Math.hypot(picked[1][0]-picked[0][0],picked[1][1]-picked[0][1]))+" "+unit()]:[]),
+        "A "+picked[0].map(fmt).join(", ")+" ／ B "+picked[1].map(fmt).join(", "),"直線距離　"+fmt(pointDistance(picked[0],picked[1]))+" "+unit()]:[]),
       "予想　"+el("prediction").value,"観察と次の計測　"+el("observation").value,
       "方法　三角形メッシュの外接範囲と面積合計。選んだ平面と三角形の交線を表示。重複や閉曲面性は検査対象外。",""].join("\r\n");
     download("\uFEFF"+txt,"STL_断面観察記録.txt","text/plain;charset=utf-8");
@@ -313,11 +397,24 @@ function startViewer() {
     try{
       if(file.size>STLTool.maxBytes)throw Error("ファイルの上限は32 MiBです。");
       const bytes=await file.arrayBuffer();if(token!==readToken)return;
-      select(STLTool.parseSTL(bytes),file.name,"手元のSTL");
-    }catch(err){if(token===readToken)status("読み込めませんでした。"+err.message+" 表示中："+fileName,true);}
+      const coords=STLTool.parseSTL(bytes);
+      let digest=null;
+      if(window.crypto?.subtle){
+        try{const hash=await window.crypto.subtle.digest("SHA-256",bytes);
+          digest=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
+        }catch{/* Measurement remains available when the browser cannot hash. */}
+      }
+      if(token!==readToken)return;
+      select(coords,file.name,"手元のSTL",file.size,digest);
+    }catch(err){if(token===readToken){
+      status("読み込めませんでした。"+err.message+" 表示中："+fileName,true);
+      rejected=["読込失敗："+file.name+"。表示中は "+fileName+"。","Could not load "+file.name+"; still showing "+fileName+"."];
+      describeMeasurement();
+    }} 
     finally{if(token===readToken)e.target.value="";}
   };
   if(window.ResizeObserver)new ResizeObserver(invalidate).observe(surface);window.addEventListener("resize",invalidate);
+  window.OperationRecord.sources([STLTool.parseSTL,STLTool.measure,STLTool.intersect,STLTool.sampleCrossings,pointDistance]);
   sample();
   window.MaterialLabSettings?.mount("stl",applyLabPreset);
 }

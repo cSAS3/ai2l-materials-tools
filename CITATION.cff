@@ -7,9 +7,9 @@ authors:
     given-names: Seine A.
     affiliation: Chubu University
     orcid: "https://orcid.org/0000-0002-1084-2549"
-version: "1.2.1"
+version: "1.2.2"
 repository-code: "https://github.com/cSAS3/ai2l-materials-tools"
-url: "https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1"
+url: "https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.2"
 license: MIT
 abstract: "Browser-based software for STL cross-sections and Bayesian linear prediction with held-out CSV measurements. Software code is MIT; original learning materials and synthetic examples are CC BY 4.0."
 keywords:

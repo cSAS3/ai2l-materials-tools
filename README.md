@@ -1,6 +1,6 @@
-# AI2L 材料ツール v1.2.1
+# AI2L 材料ツール v1.2.2
 
-[ブラウザで開く](https://csas3.github.io/ai2l-materials-tools/) ／ [この版を入手・引用](https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1) ／ [利用条件](RIGHTS.md)
+[ブラウザで開く](https://csas3.github.io/ai2l-materials-tools/) ／ [この版を入手・引用](https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.2) ／ [利用条件](RIGHTS.md)
 
 手元のSTLと測定CSVを扱う材料研究用の教材です。ZIPを展開して index.html をブラウザで開いてください。生成AIは開発時に支援に用いました。配布した画面の表示・計算・検算・設定の読込みは、端末内のJavaScriptで実行します。外部の参考文献を参照するときはネット接続が必要です。
 
@@ -10,7 +10,7 @@ conference.html から設計孔の断面、焼結温度と密度の予測、別�
 
 holdout.html は二つのCSVを別々に読み、最初の表だけで直線を決めます。別試料について予測と実測、検証MAE、一律に平均で予測した際のMAE、学習範囲外の件数を示します。列名と単位を両方の表でそろえます。同一試料の重複を管理するため、分割単位は測定記録で確認します。
 
-cite.html に使用版の引用案内があります。引用文・BibTeX・CITATION.cff はオフラインで利用できます。この版の[GitHubリリース](https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1)から、確定した版固有DOIの案内を確認してください。補足資料では元STLまたは二つの元CSVに、使用版・単位・条件を対応づけます。具体的な記載例は[Methodsと引用案内](cite.html#methods)にあります。
+cite.html に使用版の引用案内があります。引用文・BibTeX・CITATION.cff はオフラインで利用できます。この版の[GitHubリリース](https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.2)を引用できます。Zenodoへの直接登録は準備中です。補足資料では元STLまたは二つの元CSVに、使用版・単位・条件を対応づけます。具体的な記載例は[Methodsと引用案内](cite.html#methods)にあります。
 
 ## はじめて触る方
 
@@ -38,6 +38,12 @@ v1.1.0では利用者が実行できる検算、研究室設定の読込み、�
 ## v1.2.1の変更
 
 A・Cの計算式および見本はv1.2.0と共通です。研究への引用案内、Methods記載例、利用条件を整え、STL観察TXT・単回帰の検討JSON・研究室設定JSONに保存時の版を記録します。v1.2.0の動作確認は当時の記録として収録しています。
+
+## v1.2.2　測定と予測の根拠を保存する
+
+[操作ガイド（日本語 / English）](guide/index.html) は設計断面での6.6 mmと、別ロットの全有効行を使った回帰と学習平均の比較を説明します。STLと別ロット検証の画面から、その場の入力条件・途中の値・実行関数を確認し、操作JSONを元STL・元CSVと一緒に保存できます。二つのCSVの成績は検証試料の選び方に依存します。
+
+[講演版 v1.2.1](https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1) は、以前の結果を再現するために引き続き入手できます。
 
 ## 利用条件
 

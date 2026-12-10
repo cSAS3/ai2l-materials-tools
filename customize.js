@@ -16,7 +16,7 @@
       if(names.some(key=>!input(key).checkValidity()))throw Error("入力欄の値と範囲を確認してください。");
       const cfg={schema:api.schema,name:input("name").value,stl:{unit:input("unit").value,axis:input("axis").value,percent:input("percent").valueAsNumber},
         csv:{x:input("x").value,y:input("y").value,query:input("query").value===""?null:input("query").valueAsNumber}};
-      selected=api.validate(cfg);save.disabled=false;source.textContent=JSON.stringify({...selected, softwareVersion: "1.2.1"},null,2);$("lab-error").textContent="";
+      selected=api.validate(cfg);save.disabled=false;source.textContent=JSON.stringify({...selected, softwareVersion: "1.2.2"},null,2);$("lab-error").textContent="";
       links.forEach((a,i)=>{a.href=api.href(i===0?"stl.html":"data.html",selected);a.removeAttribute("aria-disabled");});
     }catch(e){
       selected=null;save.disabled=true;source.textContent="";$("lab-error").textContent=e.message;links.forEach(a=>{a.removeAttribute("href");a.setAttribute("aria-disabled","true");});

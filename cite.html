@@ -3,19 +3,18 @@
 <body><main class="seminar">
 <nav aria-label="教材メニュー"><a href="index.html">← 材料のかたちと予測</a><a href="conference.html">討論会での使い方</a></nav>
 <h1>使用した版を引用する</h1>
-<section class="sheet"><h2>AI2L Materials Tools v1.2.1</h2>
-<p class="quote" id="reference">Shintani, S. A. (2026). AI2L Materials Tools: STL Section Viewer and Bayesian CSV Prediction (Version 1.2.1) [Computer software]. https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1</p>
+<section class="sheet"><h2>AI2L Materials Tools v1.2.2</h2>
+<p class="quote" id="reference">Shintani, S. A. (2026). AI2L Materials Tools: STL Section Viewer and Bayesian CSV Prediction (Version 1.2.2) [Computer software]. https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.2</p>
 <div class="actions"><button type="button" id="copyRef" class="primary">引用文をコピー</button><a href="citation.bib" download>BibTeX</a><a href="CITATION.cff" download>CITATION.cff</a><a href="citation.txt" download>テキスト</a></div><p aria-live="polite" id="copied" class="small"></p>
-<p><a href="https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1">v1.2.1 のリリース情報と版固有DOIの案内</a></p>
-<p>論文には、Zenodoで著者と版番号が一致するレコードの版固有DOIを記載してください。このファイルに収録した引用文は、発行前から特定できるリリースのURLを用いています。シリーズ全版を案内するDOIは、研究室ホームページなどで教材全体を紹介するときに使えます。</p></section>
+<p><a href="https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.2">v1.2.2 の固定版</a>　·　<a href="https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1">講演版 v1.2.1</a></p><p>Zenodoへの登録は準備中です。現在は実際に使った版のGitHubリンクで引用できます。DOI発行後には同じ版の記録から案内します。</p></section>
 <section class="sheet" id="methods"><h2>Methodsに残す情報</h2>
-<p><b>STLの手動測距</b>　元STLと観察TXTを対にして保管し、設計データの出典、CAD出力時の単位、切断軸・位置、断面上の両端点と距離、使用版を記録します。TXTに表示精度で記録される値は、入力STLと併せて確認できます。</p>
-<p>記載例　「設計STLの座標単位をmmとし、AI2L Materials Tools v1.2.1でZ軸に直交する断面を抽出した。Z＝［位置］mmで指定した2点間の距離を算出した。元STLの識別子と観察TXTを補足資料に示す。」</p>
-<p><b>別ロット検証</b>　学習用・検証用の元CSV二つ、試料・ロットの原記録、X・Yの列名と単位、除外件数、検証件数、範囲外件数、二つの平均絶対誤差（MAE）を保存してください。結果表の表示は先頭100件、MAEは全有効検証行で計算します。この版では、別ロット検証の結果を画面から転記します。元CSVと指定列から再計算できます。</p>
-<p>記載例　「採取・製造記録で試料をロットごとに分割し、学習ロットのみで［Y・単位］を［X・単位］に対して単回帰した。独立に確保した検証ロットの全有効行について、回帰のMAEと学習平均によるMAEを比較した（AI2L Materials Tools v1.2.1）。入力2表の識別子、除外行と学習範囲外の件数を記録した。」</p>
+<p><b>STLの手動測距</b>　元STLと操作JSONまたは観察TXTを対にして保管し、設計データの出典、CAD出力時の単位、切断軸・位置、断面上の両端点と距離、使用版を記録します。TXTに表示精度で記録される値は、入力STLと併せて確認できます。</p>
+<p>記載例　「設計STLの座標単位をmmとし、AI2L Materials Tools v1.2.2でZ軸に直交する断面を抽出した。Z＝［位置］mmで指定した2点間の距離を算出した。元STLの識別子と観察TXTを補足資料に示す。」</p>
+<p><b>別ロット検証</b>　学習用・検証用の元CSV二つ、試料・ロットの原記録、X・Yの列名と単位、除外件数、検証件数、範囲外件数、二つの平均絶対誤差（MAE）を保存してください。結果表は100行ずつ切り替えられます。MAEは全有効検証行で計算します。操作JSONには各行の採否と検証結果、学習から得た係数が入ります。再計算には元のCSVを両方保管してください。</p>
+<p>記載例　「採取・製造記録で試料をロットごとに分割し、学習ロットのみで［Y・単位］を［X・単位］に対して単回帰した。独立に確保した検証ロットの全有効行について、回帰のMAEと学習平均によるMAEを比較した（AI2L Materials Tools v1.2.2）。入力2表の識別子、除外行と学習範囲外の件数を記録した。」</p>
 <p>各ファイルにはファイル名や保管番号を付け、可能なら元ファイルのSHA-256も保存してください。安定した入手先がある場合は、そのデータの出典・DOIも記録します。ソフト一式は <a href="SHA256SUMS.txt">収録ファイルのSHA-256</a> と照合できます。</p></section>
-<section class="sheet" id="rights"><h2>教材の利用条件</h2>
+<section class="sheet" id="english" lang="en"><h2>Citing this measurement or prediction</h2><p>Use the versioned GitHub link above while Zenodo registration is pending. For STL, retain the original mesh, its coordinate unit, the slice axis and position, the two endpoints and the operation JSON. For held-out prediction, retain the two original CSVs, column names and units, split by lot, row decisions and the two mean absolute errors. Keep the operation JSON with those inputs. If the independence of the lots is unknown, describe the comparison as exploratory.</p><p><a href="guide/index.html#en">Worked examples and controls</a> · <a href="https://arxiv.org/abs/2604.19751v2">AI to Learn 2.0 framework</a></p></section><section class="sheet" id="rights"><h2>教材の利用条件</h2>
 <p>コードは <a href="LICENSE" download>MIT</a>、新谷正嶺が作成した解説・図・操作動画・合成見本は <a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a> です。図・動画の出典には著者、教材名・版、リンク、ライセンスと変更内容を記載してください。</p>
 <a href="RIGHTS.md">対象ファイルとクレジット表示例</a></section>
 <section class="sheet"><h2>教育手法の出典</h2><p>AIを開発に活用し、利用者が式と入力を自分で検算する着想は、新谷正嶺のAI to Learn 2.0に基づきます。この枠組みを説明するときは原著を参照できます。</p><a href="https://arxiv.org/abs/2604.19751v2">Shintani, S. A., AI to Learn 2.0, arXiv:2604.19751v2</a></section>
-<footer>AI2L 材料ツール　v1.2.1</footer></main><script src="cite.js"></script></body></html>
+<footer>AI2L 材料ツール　v1.2.2</footer></main><script src="cite.js"></script></body></html>

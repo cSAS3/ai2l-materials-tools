@@ -275,7 +275,7 @@
   $("save").addEventListener("click",()=>{
     if(!state.model||!state.prediction)return;
     const m=state.model,e=state.extracted,xi=Number($("xcol").value),yi=Number($("ycol").value);
-    const data={schema:"ai2l.materials.simple-linear.v1",softwareVersion:"1.2.1",savedAt:new Date().toISOString(),source:state.name,columns:{x:label(xi),y:label(yi),xColumn:xi+1,yColumn:yi+1},dataRecords:state.table.rows.length,excluded:{nonNumericOrMissing:e.missing,columnCountMismatch:e.badWidths},used:e.points,method,units:{x:unit(label(xi)),y:unit(label(yi))},df:m.df,t975:m.t,trainingRange:[m.xmin,m.xmax],slope:m.slope,slope95:m.slopeInterval,baselineMAE:m.baseline,leaveOneOutMAE:m.mae,prediction:state.prediction,priorPrediction:$("guess").value,nextMeasurement:$("reflection").value};
+    const data={schema:"ai2l.materials.simple-linear.v1",softwareVersion:"1.2.2",savedAt:new Date().toISOString(),source:state.name,columns:{x:label(xi),y:label(yi),xColumn:xi+1,yColumn:yi+1},dataRecords:state.table.rows.length,excluded:{nonNumericOrMissing:e.missing,columnCountMismatch:e.badWidths},used:e.points,method,units:{x:unit(label(xi)),y:unit(label(yi))},df:m.df,t975:m.t,trainingRange:[m.xmin,m.xmax],slope:m.slope,slope95:m.slopeInterval,baselineMAE:m.baseline,leaveOneOutMAE:m.mae,prediction:state.prediction,priorPrediction:$("guess").value,nextMeasurement:$("reflection").value};
     download("AI2L_測定予測記録.json",new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"}));
   });
   openText(sampleCSV,"架空の焼結実験（12行）");

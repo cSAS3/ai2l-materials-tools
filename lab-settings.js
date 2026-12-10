@@ -68,7 +68,7 @@
     setMsg(active.name+"　"+shortDesc(active,kind)+(info?"　"+info:""));
   }
   function download(config){
-    const record = {...config, softwareVersion: "1.2.1"};
+    const record = {...config, softwareVersion: "1.2.2"};
     const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)+"\n"],{type:"application/json;charset=utf-8"}));
     const link=document.createElement("a");link.href=url;link.download="ai2l-lab-settings.json";
     document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);

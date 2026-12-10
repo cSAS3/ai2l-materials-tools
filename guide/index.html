@@ -1,19 +1,98 @@
-<!doctype html><html lang="ja"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI2L 材料ツール｜Field guide to AI2L Materials Tools</title><style>
-*{box-sizing:border-box}html{font:17px/1.65 system-ui,sans-serif;color:#17322e;background:#f6f5ef}body{margin:0}main,nav,footer{max-width:920px;margin:auto;padding:18px clamp(16px,4vw,45px)}nav{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #b8c9c2}nav div{display:flex;gap:1em}h1{font-size:clamp(1.7rem,4vw,2.55rem);line-height:1.2;margin:.35em 0}h2{font-size:1.35rem;line-height:1.35}h3{font-size:1.07rem}article,aside{padding:1em clamp(12px,3vw,26px);background:white;border:1px solid #ced7d1;border-radius:8px;margin:1em 0}a{color:#006050;text-underline-offset:.18em}a:focus-visible{outline:3px solid #ce5a23}article a{overflow-wrap:anywhere}.actions{display:flex;flex-wrap:wrap;gap:10px}.actions a{background:#145447;color:#fff;padding:.45em .8em;border-radius:5px}summary{font-weight:700;cursor:pointer}code{font-size:.9em}li{margin:.4em 0}.select-ja [lang=en],.select-en [lang=ja]{display:none}footer{font-size:.9em;border-top:1px solid #b8c9c2}section:target{scroll-margin:10px}@media print{nav{display:none}details>*{display:block}}
-</style><nav aria-label="Language"><b>AI2L Materials Tools</b><div><a href="#ja" hreflang="ja">日本語</a><a href="#en" hreflang="en">English</a></div></nav><main>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>材料の形と測定結果を確かめる｜Field guide to AI2L Materials Tools</title>
+<style>
+* { box-sizing: border-box; }
+html { font: 17px/1.65 system-ui, sans-serif; color: #17322e; background: #f6f5ef; }
+body { margin: 0; }
+main, nav, footer { max-width: 920px; margin: auto; padding: 18px clamp(16px, 4vw, 45px); }
+nav { display: flex; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid #b8c9c2; }
+nav div, .actions { display: flex; flex-wrap: wrap; gap: .8em; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.55rem); line-height: 1.22; margin: .35em 0; }
+h2 { font-size: 1.35rem; line-height: 1.35; } h3 { font-size: 1.08rem; }
+article, aside { padding: 1em clamp(12px, 3vw, 26px); background: white; border: 1px solid #ced7d1; border-radius: 8px; margin: 1em 0; }
+a { color: #006050; text-underline-offset: .18em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #ce5a23; }
+a[aria-current="true"] { font-weight: bold; }
+.actions a { padding: .45em .8em; border-radius: 5px; background: #145447; color: white; }
+summary { font-weight: 700; cursor: pointer; }
+li { margin: .45em 0; }
+.select-ja [lang="en"], .select-en [lang="ja"] { display: none; }
+footer { font-size: .9em; border-top: 1px solid #b8c9c2; }
+@media print { nav { display: none; } article { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<nav aria-label="Language"><b>AI2L Materials Tools</b><div><a href="#ja" hreflang="ja">日本語</a><a href="#en" hreflang="en">English</a></div></nav>
+<main>
 <h1><span lang="ja">材料の形と測定結果を確かめる</span><span lang="en">Check a design or a prediction</span></h1>
-<p><span lang="ja">講演版 v1.2.1 の操作と検算を、二つの人工例でたどります。教材の計算は端末内で実行します。</span><span lang="en">A bilingual field guide to the v1.2.1 teaching release. Two synthetic examples show how to inspect what the software calculates. Calculations run in your browser. The v1.2.1 controls are in Japanese. The control names below match the screen.</span></p>
-<p class="actions"><a href="https://csas3.github.io/ai2l-materials-tools/stl.html"><span lang="ja">STLで2点を測る</span><span lang="en">Measure two STL points</span></a><a href="https://csas3.github.io/ai2l-materials-tools/holdout.html"><span lang="ja">別ロットで予測を試す</span><span lang="en">Test a model on another lot</span></a></p>
-<article><h2><span lang="ja">A　断面を選び、距離を測る</span><span lang="en">A　Measure the same section twice</span></h2><p><span lang="ja">見本は段付き孔を持つ設計形状です。最初に、切る高さを変えると開口がどう変わるか予想してください。</span><span lang="en">The sample is a design mesh with a stepped hole. Before moving the plane, predict whether its opening will be the same at both heights.</span></p><ol>
-<li><span lang="ja">「教材の形状に戻す」で見本を開き、単位はmm、「切る軸」はZを選びます。「断面の位置」を75%にすると Z = 4.5 mm です。</span><span lang="en">Use 教材の形状に戻す to load the example, set the unit to mm, select Z in 切る軸, and set 断面の位置 to 75%. The plane is at Z = 4.5 mm.</span></li>
-<li><span lang="ja">「座標で2点を指定」を開き、Aを (−3.3, 0)、Bを (3.3, 0) として「指定した座標で測る」を押します。距離は6.6 mmです。</span><span lang="en">Open 座標で2点を指定, enter A = (−3.3, 0) and B = (3.3, 0), then select 指定した座標で測る. The straight-line distance is 6.6 mm.</span></li>
-<li><span lang="ja">「条件とメモを保存（TXT）」で位置・単位・2点を保存します。自分の設計では元STLも保管してください。2点の選び方は利用者が決めます。</span><span lang="en">Use 条件とメモを保存（TXT） to save the position, unit and points. Keep the original STL alongside the text record. You choose the endpoints.</span></li></ol>
-<details><summary><span lang="ja">6.6 mmを検算する</span><span lang="en">Check the number and read the code</span></summary><p><span lang="ja">この例ではY座標が等しいので、3.3 − (−3.3) = 6.6 mm。任意の2点では平面上のユークリッド距離を計算します。STLの座標単位は出力元で確認します。この距離で実材料の孔径や気孔率は確定できません。</span><span lang="en">Here the Y coordinates agree, so 3.3 − (−3.3) = 6.6 mm. For other points the calculation uses the Euclidean distance in the plane. Verify the STL coordinate unit with its source. This is a design measurement, with no inference about porosity or a fabricated part.</span></p><p><a href="https://github.com/cSAS3/ai2l-materials-tools/blob/v1.2.1/stl.js#L86"><span lang="ja">断面の計算：intersect</span><span lang="en">Section calculation: intersect</span></a> · <a href="https://github.com/cSAS3/ai2l-materials-tools/blob/v1.2.1/stl.js#L264"><span lang="ja">2点距離：describeMeasurement</span><span lang="en">Two-point distance: describeMeasurement</span></a></p></details></article>
-<article><h2><span lang="ja">C　回帰は学習平均よりよく当たるか</span><span lang="en">C　Does regression beat the training mean?</span></h2><p><span lang="ja">「架空の例に戻す」で表示されるのは焼結データの学習12行・検証4行です。学習CSVだけから決めた直線と、学習群の平均値を全試料に用いる予測を、同じ検証4行で比べます。</span><span lang="en">Select 架空の例に戻す for 12 synthetic training rows and four held-out rows. A line fitted only on the training table competes with a baseline that always predicts the training mean. Both are scored on the same four held-out rows.</span></p><ol>
-<li><span lang="ja">「実験条件 X」に焼結温度 [°C]、「測定値 Y」にかさ密度 [g/cm³] を指定します。予測が外れそうな温度を先に考えます。</span><span lang="en">Choose 焼結温度 [°C] (sintering temperature) as 実験条件 X and かさ密度 [g/cm³] (bulk density) as 測定値 Y. Before reading the output, identify the temperature you expect to be hardest to predict.</span></li>
-<li><span lang="ja">回帰の平均絶対誤差は約0.073986 g/cm³、平均を使う方法は0.0675 g/cm³。この見本では平均のほうが誤差が小さいことを確認できます。1250 °Cの1行は学習範囲外です。</span><span lang="en">Mean absolute error (MAE) is approximately 0.073986 g/cm³ for the regression and 0.0675 g/cm³ for the mean. The simpler baseline has the smaller error on this example. The 1250 °C row is outside the training range.</span></li>
-<li><span lang="ja">自分のデータでは①に学習表、②に検証表を指定し、試料やロットの重複を原記録で確かめます。2表・列名・単位・除外件数・範囲外件数・MAEを記録します。v1.2.1では別ロット検証の結果は画面から転記します。</span><span lang="en">Load the training CSV under ① and the held-out CSV under ②. Verify lot and specimen independence in the experimental record. Save both original tables and record the columns, units, exclusions, out-of-range count and both MAEs. In v1.2.1, transcribe the held-out results from the screen.</span></li></ol>
-<details><summary><span lang="ja">比較条件と計算式を確認する</span><span lang="en">Inspect the assumptions, formula and code</span></summary><p><span lang="ja">検証行の |実測 − 予測| を全有効行で平均します。画面の行表示は先頭100行です。単回帰の一観測95%予測区間は独立・等分散の正規誤差を仮定します。学習範囲内かどうかと、試料が独立かどうかは別の判断です。</span><span lang="en">Average |observed − predicted| across all valid held-out rows. The screen shows up to 100 rows. The 95% interval for a new single observation assumes a linear model with independent normal errors of constant variance. Being within the training range does not establish lot independence.</span></p><p><a href="https://github.com/cSAS3/ai2l-materials-tools/blob/v1.2.1/data.js#L100">fit</a> · <a href="https://github.com/cSAS3/ai2l-materials-tools/blob/v1.2.1/data.js#L130">predict</a> · <a href="https://github.com/cSAS3/ai2l-materials-tools/blob/v1.2.1/holdout.js#L58"><span lang="ja">検証表とMAE</span><span lang="en">Held-out rows and MAE</span></a></p></details></article>
-<aside><h2><span lang="ja">論文・授業で使うとき</span><span lang="en">Using and citing this work</span></h2><p><span lang="ja">実際に計算に使ったソフトは版を指定して引用します。元データはその出典も残してください。AI2L 2.0の考え方や実践設計を論じる場合には、その原著と、この教材で実施した課題を区別して示せます。</span><span lang="en">Cite the specific software version used for a measurement or prediction and identify the underlying data separately. If discussing the instructional design, cite the AI2L 2.0 framework and identify the activity performed with this software.</span></p><p>Shintani, S. A. (2026). <i>AI2L Materials Tools: STL Section Viewer and Bayesian CSV Prediction</i> (Version 1.2.1) [Computer software]. <a href="https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1">GitHub Release v1.2.1</a>.</p><p><a href="https://csas3.github.io/ai2l-materials-tools/cite.html"><span lang="ja">Methods記載例と版の出典</span><span lang="en">Methods examples and version information</span></a> · <a href="https://arxiv.org/abs/2604.19751v2">AI to Learn 2.0 (v2)</a> · <a href="https://csas3.github.io/ai2l-materials-tools/verify.html"><span lang="ja">追加の既知値で検算</span><span lang="en">Run the built-in checks</span></a></p><p><span lang="ja">授業では、見本を閉じた状態で「切断位置を変えたら何を測り直すか」「別の検証表ならどちらの予測が勝つか」を説明してもらえます。学習効果を判断するには実際の学習者の回答が必要です。</span><span lang="en">For teaching, ask learners to close the example and explain what must be remeasured when the section changes, or whether another test set could reverse the model ranking. Evidence of learning requires observing what learners can explain or do.</span></p></aside></main>
-<footer>Seine A. Shintani · Chubu University · <span lang="ja">v1.2.1に対応するオンライン補助教材</span><span lang="en">Online companion to release v1.2.1</span> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://csas3.github.io/ai2l-materials-tools/RIGHTS.md"><span lang="ja">コードと教材の利用条件</span><span lang="en">Code and materials licensing</span></a></footer>
-<script>function language(){const selected=location.hash==='#en'?'en':'ja';document.documentElement.lang=selected;document.body.className='select-'+selected;for(const link of document.querySelectorAll('nav [hreflang]'))link.setAttribute('aria-current',String(link.hreflang===selected));}language();addEventListener('hashchange',language);</script></html>
+<p lang="ja">v1.2.2 の操作と検算を、二つの人工例でたどります。計算は端末内で実行します。各ツールの「この操作を確かめる」では、今選んだ入力、計算に使った値、実行中の関数を読み、操作記録を保存できます。</p>
+<p lang="en">Follow two synthetic examples in v1.2.2. Calculations run in your browser. In either tool, open “Inspect this operation” to check the inputs and values used, read the functions running on the page and save a record. The main controls and inspection panel are available in English. Some supporting pages and sample column names are in Japanese.</p>
+<div class="actions" lang="ja"><a href="../stl.html">STLで2点を測る</a><a href="../holdout.html">別ロットで予測を試す</a></div>
+<div class="actions" lang="en"><a href="../stl.html?lang=en">Measure two STL points</a><a href="../holdout.html?lang=en">Test a model on another lot</a></div>
+<article>
+<h2><span lang="ja">A　断面を選び、距離を測る</span><span lang="en">A　Measure a distance in a section</span></h2>
+<p lang="ja">見本は、深さによって孔の幅が変わる設計形状です。切る高さを変えたときに開口がどう変わるか、最初に予想してみてください。</p>
+<p lang="en">The sample has a stepped hole. Before moving the plane, predict whether the opening will have the same width at two different heights.</p>
+<ol lang="ja">
+<li>「教材の形状に戻す」を選び、単位を mm、切る軸を Z、断面の位置を 75% にします。切断面の高さは Z = 4.5 mm です。</li>
+<li>「座標で2点を指定」で A = (−3.3, 0)、B = (3.3, 0) を入力し、「指定した座標で測る」を押します。Y座標が等しいので、手計算でも 3.3 − (−3.3) = <b>6.6 mm</b> です。</li>
+<li><a href="../stl.html#operation-record">この操作を確かめる</a>で、断面、単位、2点と距離を照合します。「動いている関数を読む」を開き、計算手順を確かめられます。「現在の操作を保存（JSON）」で記録を保存します。</li>
+</ol>
+<ol lang="en">
+<li>Choose “Reset sample”, set the STL coordinate unit to mm, select Z under “Slice axis” and set “Slice height” to 75%. The plane is at Z = 4.5 mm.</li>
+<li>Open “Enter two point coordinates”. Set A = (−3.3, 0) and B = (3.3, 0), then select “Measure entered points”. The Y coordinates match, so by hand the distance is 3.3 − (−3.3) = <b>6.6 mm</b>.</li>
+<li>In <a href="../stl.html?lang=en#operation-record">Inspect this operation</a>, check the plane, unit, points and distance. Open “Read the functions used here” to inspect the implementation, then select “Save current operation (JSON)”.</li>
+</ol>
+<details><summary><span lang="ja">自分のSTLを測るとき</span><span lang="en">Measuring your own STL</span></summary>
+<p lang="ja">単位はSTLの作成元で確認し、元のSTL、操作JSON、2点を選んだ根拠を一緒に保管してください。2点間の直線距離に孔幅としての意味を持たせるには、切断位置と測定方向の説明が必要です。実物の寸法は別途測定します。</p>
+<p lang="en">Confirm the coordinate unit with the original STL exporter. Keep the original STL, the operation JSON and your reason for choosing the two endpoints. To interpret the straight-line distance as a pore width, explain the section and the measurement direction. Dimensions of the fabricated part require a separate measurement.</p></details>
+</article>
+<article>
+<h2><span lang="ja">C　回帰は学習平均よりよく当たるか</span><span lang="en">C　Does regression beat the training mean?</span></h2>
+<p lang="ja">架空の焼結例は学習12行・検証4行です。学習表だけで決めた回帰直線と、学習群の平均を全試料に用いる予測を、同じ検証表で比べます。</p>
+<p lang="en">Start with 12 synthetic sintering measurements for training and four held-out measurements for testing. Compare a line fitted to the training table with a baseline that always predicts the training mean.</p>
+<ol lang="ja">
+<li>「架空の例に戻す」を選び、実験条件 X は焼結温度 [°C]、測定値 Y はかさ密度 [g/cm³] にします。どの温度の予測が難しそうか考えてみてください。</li>
+<li>検証の平均絶対誤差（MAE）は回帰が約 <b>0.073986 g/cm³</b>、学習平均が <b>0.0675 g/cm³</b> です。この例では学習平均のほうが誤差が小さくなります。1250 °C の1行は学習範囲外です。</li>
+<li><a href="../holdout.html#operation-record">この操作を確かめる</a>で、使用行、除外行、学習範囲、二つの誤差を確認します。「動いている関数を読む」から実装を開けます。「5行＋3行で検算」は別の人工例で、MAEの期待値は回帰 9 MPa、学習平均 21 MPa です。</li>
+</ol>
+<ol lang="en">
+<li>Select “Reset sintering example”. Choose 焼結温度 [°C] (sintering temperature) for “Predictor X” and かさ密度 [g/cm³] (bulk density) for “Measured response Y”. Which temperature looks hardest to predict?</li>
+<li>Mean absolute error (MAE) is about <b>0.073986 g/cm³</b> for the regression and <b>0.0675 g/cm³</b> for the training mean. The simpler baseline has the smaller error in this example. The 1250 °C test row falls outside the training range.</li>
+<li>In <a href="../holdout.html?lang=en#operation-record">Inspect this operation</a>, check the retained and excluded row counts, training range and both errors. “Read the functions used here” opens the implementation. “Load five training and three test rows” loads a different synthetic check. Its expected MAEs are 9 MPa for regression and 21 MPa for the training mean.</li>
+</ol>
+<details open><summary><span lang="ja">全行の結果と元のCSVを保存する</span><span lang="en">Keep every row result and the original CSVs</span></summary>
+<p lang="ja">検証表は100行ずつ切り替えて全行を確認できます。MAEは有効な検証行すべての |実測 − 予測| の平均です。列数の不一致や、選択列の欠損・数値不正は除外対象です。学習範囲外でも有効な検証行は集計されます。「現在の操作を保存（JSON）」で各行の結果と除外の記録を保存し、元の学習CSV・検証CSVと一緒に保管してください。試料やロットの独立性は、採取・測定記録とIDで確認します。</p>
+<p lang="en">Use the pagination controls to view every test row, 100 rows per page. MAE averages |observed − predicted| over all valid test rows, including valid rows outside the training range. Rows with a wrong column count or missing or invalid selected values are excluded. Use “Save current operation (JSON)” for the row-level results and exclusions. Keep that file alongside both original CSVs. Verify specimen and lot independence against IDs and measurement records.</p></details>
+<details><summary><span lang="ja">95%予測区間の意味</span><span lang="en">Reading a 95% prediction interval</span></summary>
+<p lang="ja">指定した X で今後1件を観測する場合の区間です。モデルは一次関係、独立・等分散の正規誤差、基準事前分布を仮定します。学習範囲の内側かどうかと、検証試料が学習試料から独立かどうかは別々に確認してください。</p>
+<p lang="en">The interval is for one future observation at the specified X. It assumes a linear model, independent normal errors with constant variance and the reference prior. Check the training range and the independence of held-out specimens separately.</p></details>
+</article>
+<aside>
+<h2><span lang="ja">論文・授業で使うとき</span><span lang="en">Using and citing this work</span></h2>
+<p lang="ja">論文では、使用版、入力の出典、選んだ条件、操作JSONの保存先を記します。AI2L 2.0の学習設計を論じる場合は、その原著と、授業で実施した課題を記します。受講者に「別の検証表でも回帰が勝つか」を理由とともに説明してもらうと、何を理解できたかを確認できます。</p>
+<p lang="en">In Methods, identify the version used, input source, settings and location of the saved operation JSON. If discussing AI2L 2.0, cite the framework and describe the activity. To check what learners understand, ask them to explain whether switching test lots could change which method has the smaller error.</p>
+<p>Shintani, S. A. (2026). <i>AI2L Materials Tools: STL Section Viewer and Bayesian CSV Prediction</i> (Version 1.2.2) [Computer software]. <a href="https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.2">GitHub Release v1.2.2</a>.</p>
+<p lang="ja"><a href="../cite.html#methods">Methods記載例と版の出典</a> · <a href="../verify.html">別の既知値で検算</a> · <a href="https://arxiv.org/abs/2604.19751v2">AI to Learn 2.0 (v2)</a> · <a href="https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1">講演版 v1.2.1 の固定記録</a></p>
+<p lang="en"><a href="../cite.html#methods">Methods examples and version information (JA)</a> · <a href="../verify.html">Additional known-value checks (JA)</a> · <a href="https://arxiv.org/abs/2604.19751v2">AI to Learn 2.0 (v2)</a> · <a href="https://github.com/cSAS3/ai2l-materials-tools/releases/tag/v1.2.1">Archived teaching release v1.2.1</a></p>
+</aside>
+</main>
+<footer>Seine A. Shintani · Chubu University · v1.2.2 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="../RIGHTS.md"><span lang="ja">コードと教材の利用条件</span><span lang="en">Licensing for code and materials</span></a></footer>
+<script>
+function selectLanguage() {
+  const selected = location.hash === '#en' ? 'en' : 'ja';
+  document.documentElement.lang = selected;
+  document.body.className = 'select-' + selected;
+  for (const link of document.querySelectorAll('nav [hreflang]')) {
+    link.setAttribute('aria-current', String(link.hreflang === selected));
+  }
+}
+selectLanguage();
+addEventListener('hashchange', selectLanguage);
+</script>
+</body>
+</html>
